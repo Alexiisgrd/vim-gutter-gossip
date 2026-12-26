@@ -19,7 +19,10 @@ every Vim from 8.0 on.
 - **Works with** [vim-status-quo](https://github.com/Alexiisgrd/vim-status-quo),
   which can show `+3 ~1 -2`, and
   [vim-tuner](https://github.com/Alexiisgrd/vim-tuner) for the options. None of
-  these plugins is needed. The errors of vim-lspkit go before the marks.
+  these plugins is needed.
+- **Errors first**: on a line with an error of
+  [vim-lspkit](https://github.com/Alexiisgrd/vim-lspkit), its sign is shown and
+  not the mark.
 - **Plain ASCII**, in the colors of your color scheme.
 - Tested on Vim 8.0.0000 and on Vim 9.
 
