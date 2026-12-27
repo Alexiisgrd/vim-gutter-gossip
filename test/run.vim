@@ -242,6 +242,29 @@ function! Test_tuner() abort
   endfor
 endfunction
 
+" The French texts: README.fr.md, the help (same tags as in English), and the
+" descriptions of the options shown by vim-tuner.
+function! Test_french() abort
+  let tags = {}
+  for ext in ['txt', 'frx']
+    let tags[ext] = []
+    let file = glob(s:root . '/doc/*.' . ext)
+    for line in readfile(file)
+      call assert_true(strdisplaywidth(line) <= 80, file . ': ' . line)
+      call assert_notmatch('[^\x01-\x7e]', line, file)
+      call substitute(line, '\%(^\|\s\)\*\zs[^* \t|]\+\ze\*\%(\s\|$\)', '\=add(tags[ext], submatch(0))', 'g')
+    endfor
+  endfor
+  call assert_equal(uniq(sort(tags.txt)), uniq(sort(tags.frx)))
+  call assert_true(filereadable(s:root . '/README.fr.md'))
+  for spec in values(get(g:, 'tuner_registry', {}))
+    for item in [spec] + get(spec, 'options', [])
+      call assert_true(get(item, 'description_fr', '') !=# '', string(item))
+      call assert_notmatch('[^\x01-\x7e]', get(item, 'description_fr', ''))
+    endfor
+  endfor
+endfunction
+
 function! Test_ascii() abort
   for file in split(glob(s:root . '/{plugin,autoload,doc,test}/*.{vim,txt,sh}'), "\n")
         \ + [s:root . '/README.md']
@@ -257,7 +280,7 @@ function! s:run() abort
   endwhile
   call s:git('init -q')
   for name in ['Test_kinds', 'Test_base', 'Test_formats', 'Test_no_git', 'Test_moves', 'Test_others',
-        \ 'Test_options', 'Test_event', 'Test_tuner', 'Test_ascii']
+        \ 'Test_options', 'Test_event', 'Test_tuner', 'Test_french', 'Test_ascii']
     let v:errors = []
     try
       call call(name, [])

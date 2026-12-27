@@ -1,0 +1,156 @@
+*guttergossip.txt*  Marques des lignes ajoutees, modifiees et supprimees.
+
+Auteur :  Alexiisgrd
+Licence : MIT (voir le fichier LICENSE)
+Besoin :  Vim 8.0 ou plus recent avec |+signs|, |+job| et |+timers|, et git
+
+==============================================================================
+SOMMAIRE                                               *guttergossip-contents*
+
+  1. Introduction ............................ |guttergossip-intro|
+  2. Utilisation ............................. |guttergossip-usage|
+  3. Options ................................. |guttergossip-options|
+  4. Autres plugins .......................... |guttergossip-functions|
+  5. Couleurs ................................ |guttergossip-colors|
+  6. Limites ................................. |guttergossip-limits|
+
+==============================================================================
+1. INTRODUCTION                                           *guttergossip-intro*
+
+Le plugin compare chaque fichier avec celui que Git connait, et marque dans la
+marge les lignes qui different :
+
+    +    ajoutee
+    ~    modifiee
+    _    des lignes ont ete supprimees sous celle-ci
+    ^    des lignes ont ete supprimees au-dessus de la premiere
+    ~_   modifiee, et des lignes ont ete supprimees dessous
+
+Les marques suivent ce que vous tapez, avant meme d'ecrire le fichier. Git
+tourne en arriere-plan : Vim ne l'attend pas. Le plugin ne fait que lire le
+depot.
+
+Un fichier que Git ne suit pas n'a pas de marques.
+
+==============================================================================
+2. UTILISATION                                            *guttergossip-usage*
+
+                                                               *:GutterGossip*
+:GutterGossip           Cacher les marques, ou les montrer de nouveau.
+
+:GutterGossip next
+:GutterGossip previous  Aller au changement suivant du fichier, ou au
+                        precedent. |CTRL-O| revient en arriere.
+
+Aucune touche n'est prise. Celles-ci peuvent l'etre, en mode normal :
+
+                                                   *<Plug>(guttergossip-next)*
+                                               *<Plug>(guttergossip-previous)*
+>
+    nmap ]g <Plug>(guttergossip-next)
+    nmap [g <Plug>(guttergossip-previous)
+<
+Elles acceptent un nombre devant.
+
+La marge s'ouvre avec la premiere marque, et le texte se decale a droite. Pour
+la garder toujours ouverte : >
+
+    set signcolumn=yes
+<
+==============================================================================
+3. OPTIONS                                              *guttergossip-options*
+
+Reglez-les dans votre vimrc, ou dans le menu de vim-tuner (:Tuner) si vous
+l'avez.
+                                                      *guttergossip#refresh()*
+Apres un changement a la main, appelez guttergossip#refresh().
+
+                                                      *g:guttergossip_enabled*
+g:guttergossip_enabled  Montrer les marques. Defaut : 1
+
+                                                         *g:guttergossip_base*
+g:guttergossip_base     Avec quoi comparer :
+                          'index'   ce qui est indexe : les marques partent
+                                    avec "git add"
+                          'head'    le dernier commit : elles partent avec
+                                    "git commit"
+                        Defaut : 'index'
+
+                                                        *g:guttergossip_added*
+                                                      *g:guttergossip_changed*
+                                                      *g:guttergossip_removed*
+g:guttergossip_added
+g:guttergossip_changed
+g:guttergossip_removed  Les marques, un ou deux caracteres ASCII, mais pas | "
+                        \
+                        Defaut : '+', '~' et '_'
+
+                                                       *g:guttergossip_status*
+g:guttergossip_status   Montrer le nombre de lignes, comme +3 ~1 -2, dans la
+                        barre d'etat de vim-status-quo. Defaut : 0
+
+                                                        *g:guttergossip_delay*
+g:guttergossip_delay    Millisecondes sans rien taper avant la mise a jour des
+                        marques. Defaut : 300
+
+                                                    *g:guttergossip_max_lines*
+g:guttergossip_max_lines
+                        Pas de marques dans un fichier de plus de lignes que
+                        cela. 0 : pas de limite. Defaut : 20000
+
+==============================================================================
+4. AUTRES PLUGINS                                     *guttergossip-functions*
+
+vim-lspkit : sur une ligne avec une erreur, c'est son signe qui s'affiche, pas
+la marque.
+
+Les fonctions prennent le numero d'un tampon ; sans lui, le tampon courant :
+
+                                                         *guttergossip#text()*
+guttergossip#text()     "+3 ~1 -2" pour votre propre 'statusline', toujours
+                        pour le tampon courant ; '' sans changement : >
+                            set statusline=%f\ %{guttergossip#text()}
+<
+                                                        *guttergossip#count()*
+guttergossip#count([tampon])
+                        Le nombre de lignes [ajoutees, modifiees, supprimees].
+
+                                                        *guttergossip#hunks()*
+guttergossip#hunks([tampon])
+                        Une liste avec [premiere ligne, derniere ligne] pour
+                        chaque changement.
+
+                                                         *GutterGossipChanged*
+L'evenement User GutterGossipChanged arrive quand les marques d'un tampon ont
+change : >
+
+    autocmd User GutterGossipChanged redrawstatus!
+<
+==============================================================================
+5. COULEURS                                              *guttergossip-colors*
+
+Les groupes GutterGossipAdded, GutterGossipChanged et GutterGossipRemoved sont
+lies au premier de ces groupes qui a une couleur pour le texte :
+
+    GutterGossipAdded       diffAdded, Added, |hl-DiffAdd|
+    GutterGossipChanged     diffChanged, Changed, |hl-DiffChange|
+    GutterGossipRemoved     diffRemoved, Removed, |hl-DiffDelete|
+
+Pour en choisir un autre : >
+
+    highlight link GutterGossipAdded String
+<
+==============================================================================
+6. LIMITES                                               *guttergossip-limits*
+
+- Apres un "git add" ou un "git commit" dans un autre terminal, les marques
+  sont mises a jour quand vous revenez dans Vim, si le terminal le signale, ou
+  quelques secondes apres votre prochain mouvement.
+- Avec des filtres qui changent le texte dans Git, comme Git LFS, toutes les
+  lignes sont marquees. Les fichiers en UTF-16 aussi.
+- Un fichier en conflit n'a pas de marques tant que les conflits ne sont pas
+  resolus.
+- Avec Vim 8.0, si un autre plugin que vim-lspkit a un signe sur la meme
+  ligne, c'est le premier pose qui s'affiche.
+
+ vim:tw=78:ts=8:ft=help:norl:

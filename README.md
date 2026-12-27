@@ -1,5 +1,7 @@
 # vim-gutter-gossip
 
+English | [French](README.fr.md)
+
 **Marks in the margin for the lines added, changed and removed** since Git. For
 every Vim from 8.0 on.
 
